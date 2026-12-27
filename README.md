@@ -3,7 +3,7 @@
 Educational machine learning application using historical rainfall
 and weather data to classify flood-related patterns.
 
-[Live Demo](https://rising-waters-19hr.onrender.com)
+[Live Demo](https://rising-waters-flood-prediction-bmy4.onrender.com)
 
 > Not a real-time forecast or emergency warning system.
 
