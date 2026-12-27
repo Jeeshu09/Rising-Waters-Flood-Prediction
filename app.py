@@ -84,6 +84,38 @@ def predict():
     )
 
 
+
+@app.get("/analytics")
+def analytics():
+    import json
+    from pathlib import Path
+
+    folder = Path(__file__).resolve().parent / "Model"
+
+    def read_report(name):
+        return json.loads((folder / name).read_text())
+
+    labels = {
+        "Temp": "Temperature",
+        "Humidity": "Humidity",
+        "Cloud Cover": "Cloud cover",
+        "ANNUAL": "Annual rainfall",
+        "Jan-Feb": "Jan-Feb rainfall",
+        "Mar-May": "Mar-May rainfall",
+        "Jun-Sep": "Jun-Sep rainfall",
+        "Oct-Dec": "Oct-Dec rainfall",
+        "avgjune": "Average June rainfall",
+        "sub": "Subdivision rainfall"
+    }
+
+    return render_template(
+        "analytics.html",
+        comparison=read_report("comparison.json"),
+        importance=read_report("feature_importance.json"),
+        metrics=read_report("metrics.json"),
+        labels=labels
+    )
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="127.0.0.1", port=port)
