@@ -1,0 +1,120 @@
+{
+  "selected_model": "Histogram Gradient Boosting",
+  "selected_threshold": 0.15558709517022376,
+  "validation": {
+    "Logistic Regression": {
+      "threshold": 0.15313647434391067,
+      "records": 453574,
+      "accuracy": 0.9575063826409803,
+      "precision": 0.6074148919633141,
+      "recall": 0.850504244358993,
+      "f1": 0.7086935493621909,
+      "f2": 0.7874743050610633,
+      "balanced_accuracy": 0.9074672449001966,
+      "roc_auc": 0.9775304186445776,
+      "average_precision": 0.8108000871857797,
+      "confusion_matrix": [
+        [
+          410855,
+          15153
+        ],
+        [
+          4121,
+          23445
+        ]
+      ]
+    },
+    "Histogram Gradient Boosting": {
+      "threshold": 0.15558709517022376,
+      "records": 453574,
+      "accuracy": 0.9589085794159278,
+      "precision": 0.614485022568732,
+      "recall": 0.8691866792425451,
+      "f1": 0.7199735568977433,
+      "f2": 0.8026477997534438,
+      "balanced_accuracy": 0.9169504784543461,
+      "roc_auc": 0.9813859393385511,
+      "average_precision": 0.8379676396503278,
+      "confusion_matrix": [
+        [
+          410976,
+          15032
+        ],
+        [
+          3606,
+          23960
+        ]
+      ]
+    }
+  },
+  "temporal_test": {
+    "records": 512422,
+    "accuracy": 0.9629289921197762,
+    "precision": 0.5819672131147541,
+    "recall": 0.8735513573583108,
+    "f1": 0.6985527485083154,
+    "f2": 0.7939886294767827,
+    "balanced_accuracy": 0.9205511750607114,
+    "roc_auc": 0.9826487994388431,
+    "average_precision": 0.8159728237816823,
+    "confusion_matrix": [
+      [
+        471416,
+        15810
+      ],
+      [
+        3186,
+        22010
+      ]
+    ]
+  },
+  "persistence_baseline": {
+    "records": 512422,
+    "accuracy": 0.974774697417363,
+    "precision": 0.7431436271401395,
+    "recall": 0.7442054294332434,
+    "f1": 0.7436741492821448,
+    "f2": 0.7439928263077704,
+    "balanced_accuracy": 0.8654517970726536,
+    "roc_auc": 0.9629154178743912,
+    "average_precision": 0.7722028343438935,
+    "confusion_matrix": [
+      [
+        480745,
+        6481
+      ],
+      [
+        6445,
+        18751
+      ]
+    ]
+  },
+  "new_highflow_onset_test": {
+    "records": 487190,
+    "accuracy": 0.9737720396559864,
+    "precision": 0.2560665588167321,
+    "recall": 0.5157486423584173,
+    "f1": 0.3422217646453207,
+    "f2": 0.42878150718505714,
+    "balanced_accuracy": 0.7478305349723838,
+    "roc_auc": 0.9521369490676326,
+    "average_precision": 0.2790969078700903,
+    "confusion_matrix": [
+      [
+        471088,
+        9657
+      ],
+      [
+        3121,
+        3324
+      ]
+    ]
+  },
+  "limitations": [
+    "High-flow exceedance is a proxy, not observed flood occurrence.",
+    "Thresholds are catchment-specific training-period 95th percentiles.",
+    "Retrospective temporal validation only.",
+    "Not validated on independent previously unseen catchments.",
+    "Not suitable as an operational flood warning system."
+  ]
+}
