@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Reliability | Rising Waters</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ecf2f7;color:#172b40;font-family:Arial,sans-serif;line-height:1.6}
+header{background:#102a43;color:white;padding:24px 6%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header a{color:white;text-decoration:none;border:1px solid #9fb3c8;padding:10px 18px;border-radius:8px}
+main{max-width:1200px;margin:auto;padding:28px 20px}
+section{background:white;padding:24px;border:1px solid #dce4eb;border-radius:14px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
+.metric{font-size:36px;font-weight:bold;color:#1265a8}
+h1{font-size:34px}
+h2{margin-top:0}
+p{color:#526477}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #dce4eb}
+th{background:#eef4f8}
+.warning{background:#fff6e0;border-left:5px solid #d59b19}
+svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<header>
+<strong>Rising Waters</strong>
+<a href="/analytics">Back to Analytics</a>
+</header>
+
+<main>
+<h1>Model Reliability</h1>
+<p>Exploratory evaluation of the historical dataset.</p>
+
+<section class="warning">
+<h2>Important limitations</h2>
+<p>The dataset is small and imbalanced. Label generation and original provenance remain unverified.
+Potential target leakage cannot be excluded. This is not an operational flood forecasting system.</p>
+</section>
+
+<div class="grid">
+<section>
+<div class="metric">{{ "%.4f"|format(metrics.roc_auc) }}</div>
+ROC-AUC
+</section>
+<section>
+<div class="metric">{{ "%.4f"|format(metrics.average_precision) }}</div>
+Average Precision
+</section>
+<section>
+<div class="metric">{{ "%.2f"|format(metrics.positive_prevalence * 100) }}%</div>
+Positive class prevalence
+</section>
+</div>
+
+{% macro chart(title, points, xlabel, ylabel, baseline, description) %}
+<section>
+<h2>{{ title }}</h2>
+<svg viewBox="0 0 440 320" role="img" aria-label="{{ description }}">
+{% for i in range(5) %}
+<line x1="60" y1="{{ 260-i*55 }}" x2="400" y2="{{ 260-i*55 }}" stroke="#dce4eb"/>
+<line x1="{{ 60+i*85 }}" y1="40" x2="{{ 60+i*85 }}" y2="260" stroke="#dce4eb"/>
+<text x="48" y="{{ 264-i*55 }}" text-anchor="end" font-size="11">{{ i/4 }}</text>
+<text x="{{ 60+i*85 }}" y="278" text-anchor="middle" font-size="11">{{ i/4 }}</text>
+{% endfor %}
+<line x1="60" y1="40" x2="60" y2="260" stroke="#526477"/>
+<line x1="60" y1="260" x2="400" y2="260" stroke="#526477"/>
+<polyline points="{{ baseline }}" fill="none" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="{{ points }}" fill="none" stroke="#1265a8" stroke-width="3"/>
+<text x="230" y="305" text-anchor="middle" font-size="13">{{ xlabel }}</text>
+<text x="15" y="150" transform="rotate(-90 15 150)" text-anchor="middle" font-size="13">{{ ylabel }}</text>
+</svg>
+<p>{{ description }}</p>
+</section>
+{% endmacro %}
+
+<div class="grid">
+{{ chart("ROC Curve", roc_points, "False positive rate", "True positive rate", "60,260 400,40", "Dashed line: random ranking baseline.") }}
+{{ chart("Precision-Recall Curve", pr_points, "Recall", "Precision", pr_baseline, "Dashed line: positive class prevalence.") }}
+</div>
+
+<p>Curves use pooled out-of-fold predictions from five-fold stratified cross-validation.</p>
+
+<section>
+<h2>Feature Ablation Analysis</h2>
+<p>Repeated stratified five-fold cross-validation, five repeats.</p>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Experiment</th><th>Accuracy</th><th>Recall</th>
+<th>F1-score</th><th>Balanced accuracy</th>
+</tr></thead>
+<tbody>
+{% for row in audit.results %}
+<tr>
+<td>{{ row.experiment }}</td>
+<td>{{ "%.2f"|format(row.accuracy*100) }}%</td>
+<td>{{ "%.2f"|format(row.recall*100) }}%</td>
+<td>{{ "%.2f"|format(row.f1*100) }}%</td>
+<td>{{ "%.2f"|format(row.balanced_accuracy*100) }}%</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p>A single rainfall feature nearly matches the full Random Forest.
+Removing key rainfall features substantially reduces recall.
+This indicates strong rainfall dependency, not proof of causal influence.</p>
+</section>
+
+<section>
+<h2>Dataset Quality</h2>
+<p>Records: {{ audit.records }}</p>
+<p>Features: {{ audit.features }}</p>
+<p>Missing values: {{ audit.missing_values }}</p>
+<p>Duplicate rows: {{ audit.duplicate_rows }}</p>
+<p>Duplicate inputs: {{ audit.duplicate_inputs }}</p>
+</section>
+
+<section class="warning">
+<h2>Interpretation</h2>
+<p>All metrics are internal exploratory evaluations, not independent real-world forecasts.
+Model scores are not calibrated flood probabilities. The deployed prediction model remains unchanged.</p>
+</section>
+</main>
+</body>
+</html>

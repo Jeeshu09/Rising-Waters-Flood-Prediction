@@ -116,6 +116,49 @@ def analytics():
         labels=labels
     )
 
+
+@app.route("/reliability")
+def reliability():
+    import json
+    from pathlib import Path
+
+    base = Path(__file__).resolve().parent
+
+    metrics = json.loads(
+        (base / "Model/advanced_metrics.json").read_text()
+    )
+    audit = json.loads(
+        (base / "Model/dataset_audit.json").read_text()
+    )
+
+    def xy(x, y):
+        return f"{60 + x * 340:.2f},{260 - y * 220:.2f}"
+
+    roc = metrics["roc_curve"]
+    roc_points = " ".join(
+        xy(x, y) for x, y in zip(roc["fpr"], roc["tpr"])
+    )
+
+    pr = metrics["precision_recall_curve"]
+    pairs = list(zip(pr["recall"], pr["precision"]))[::-1]
+
+    points = [xy(*pairs[0])]
+    for previous, current in zip(pairs, pairs[1:]):
+        points.append(xy(previous[0], current[1]))
+        points.append(xy(*current))
+
+    prevalence = metrics["positive_prevalence"]
+
+    return render_template(
+        "reliability.html",
+        metrics=metrics,
+        audit=audit,
+        roc_points=roc_points,
+        pr_points=" ".join(points),
+        pr_baseline=f"{xy(0, prevalence)} {xy(1, prevalence)}"
+    )
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="127.0.0.1", port=port)

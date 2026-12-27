@@ -1,0 +1,91 @@
+{
+  "dataset": "Dataset/flood dataset.xlsx",
+  "records": 115,
+  "features": 10,
+  "missing_values": 0,
+  "duplicate_rows": 0,
+  "duplicate_inputs": 0,
+  "class_distribution": {
+    "0": 99,
+    "1": 16
+  },
+  "jun_sep_ranges": {
+    "0": {
+      "min": 1104.3,
+      "max": 2398.2
+    },
+    "1": {
+      "min": 2403.4,
+      "max": 3451.3
+    }
+  },
+  "folds": 5,
+  "repeats": 5,
+  "random_state": 42,
+  "sklearn_version": "1.7.2",
+  "results": [
+    {
+      "experiment": "Rainfall-only decision stump",
+      "accuracy": 0.9843478260869564,
+      "accuracy_std": 0.020869565217391292,
+      "recall": 0.9366666666666665,
+      "recall_std": 0.1275408431313933,
+      "f1": 0.9406984126984126,
+      "f1_std": 0.08150125782130621,
+      "balanced_accuracy": 0.964280701754386,
+      "balanced_accuracy_std": 0.062420165077563296
+    },
+    {
+      "experiment": "Random Forest - all features",
+      "accuracy": 0.986086956521739,
+      "accuracy_std": 0.020281571808157553,
+      "recall": 0.9366666666666665,
+      "recall_std": 0.1275408431313933,
+      "f1": 0.9464126984126984,
+      "f1_std": 0.08044381804043207,
+      "balanced_accuracy": 0.9652807017543859,
+      "balanced_accuracy_std": 0.06278308374714865
+    },
+    {
+      "experiment": "Without Jun-Sep",
+      "accuracy": 0.9182608695652174,
+      "accuracy_std": 0.030915458842836856,
+      "recall": 0.5966666666666666,
+      "recall_std": 0.27149790259062984,
+      "f1": 0.6317142857142857,
+      "f1_std": 0.22522925584185288,
+      "balanced_accuracy": 0.7832280701754385,
+      "balanced_accuracy_std": 0.12488876429533013
+    },
+    {
+      "experiment": "Without Jun-Sep and ANNUAL",
+      "accuracy": 0.8469565217391305,
+      "accuracy_std": 0.044543472956054576,
+      "recall": 0.08666666666666666,
+      "recall_std": 0.1691153452528776,
+      "f1": 0.10933333333333334,
+      "f1_std": 0.20276313493554218,
+      "balanced_accuracy": 0.5282280701754386,
+      "balanced_accuracy_std": 0.0858187873715772
+    },
+    {
+      "experiment": "Temperature, Humidity, Cloud Cover only",
+      "accuracy": 0.7999999999999998,
+      "accuracy_std": 0.0425998216136205,
+      "recall": 0.013333333333333332,
+      "recall_std": 0.06531972647421808,
+      "f1": 0.011428571428571429,
+      "f1_std": 0.055988336977901204,
+      "balanced_accuracy": 0.47040350877192977,
+      "balanced_accuracy_std": 0.034777381979129086
+    }
+  ],
+  "limitations": [
+    "Small and imbalanced historical dataset.",
+    "Dataset provenance and label generation unverified.",
+    "Rainfall features show strong target separation.",
+    "Potential target leakage is not ruled out.",
+    "No independent temporal or geographic validation.",
+    "Not suitable for operational flood forecasting."
+  ]
+}
