@@ -1,45 +1,89 @@
-from flask import Flask, render_template, request
+from pathlib import Path
+import math
+import os
 import pickle
-import numpy as np 
 
+import numpy as np
+import pandas as pd
+from flask import Flask, render_template, request, jsonify
+
+BASE = Path(__file__).resolve().parent
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 
-model = pickle.load(open("Model/floods.save", "rb"))
-scaler = pickle.load(open("Model/transform.save", "rb"))
+FEATURES = [
+    "Temp", "Humidity", "Cloud Cover", "ANNUAL",
+    "Jan-Feb", "Mar-May", "Jun-Sep", "Oct-Dec",
+    "avgjune", "sub"
+]
+
+with open(BASE / "Model/floods.save", "rb") as f:
+    model = pickle.load(f)
+
+with open(BASE / "Model/transform.save", "rb") as f:
+    scaler = pickle.load(f)
+
+dataset = pd.read_excel(BASE / "Dataset/flood dataset.xlsx")
+RANGES = {
+    field: (float(dataset[field].min()),
+            float(dataset[field].max()))
+    for field in FEATURES
+}
+
+
+@app.after_request
+def security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
 
 @app.route("/")
 def home():
     return render_template("home.html")
 
+
+@app.route("/health")
+def health():
+    return jsonify(status="ok", mode="educational-demo")
+
+
 @app.route("/predict", methods=["POST"])
 def predict():
+    values = []
 
-    Temp = float(request.form["Temp"])
-    Humidity = float(request.form["Humidity"])
-    Cloud_Cover = float(request.form["Cloud Cover"])
-    ANNUAL = float(request.form["ANNUAL"])
-    Jan_Feb = float(request.form["Jan-Feb"])
-    Mar_May = float(request.form["Mar-May"])
-    Jun_Sep = float(request.form["Jun-Sep"])
-    Oct_Dec = float(request.form["Oct-Dec"])
-    avgjune = float(request.form["avgjune"])
-    sub = float(request.form["sub"])
+    for field in FEATURES:
+        try:
+            value = float(request.form[field])
+        except (KeyError, ValueError, OverflowError):
+            return render_template(
+                "home.html", error=f"Enter a valid value for {field}."
+            ), 400
 
-    data = np.array([[Temp, Humidity, Cloud_Cover, ANNUAL,
-                      Jan_Feb, Mar_May, Jun_Sep,
-                      Oct_Dec, avgjune, sub]])
+        if not math.isfinite(value):
+            return render_template(
+                "home.html", error=f"{field} must be a finite number."
+            ), 400
 
-    data = scaler.transform(data)
+        low, high = RANGES[field]
+        if not low <= value <= high:
+            return render_template(
+                "home.html",
+                error=f"{field} is outside the demo dataset range "
+                      f"({low:.2f} to {high:.2f})."
+            ), 422
 
-    prediction = model.predict(data)
+        values.append(value)
 
-    if prediction[0] == 1:
-        return render_template("chance.html")
-    else:
-        return render_template("no_chance.html")
+    data = scaler.transform(np.array([values]))
+    prediction = model.predict(data)[0]
 
-import os
+    return render_template(
+        "chance.html" if prediction == 1 else "no_chance.html"
+    )
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
+    app.run(host="127.0.0.1", port=port)

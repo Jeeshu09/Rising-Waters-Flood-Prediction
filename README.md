@@ -1,129 +1,106 @@
-# 🌊 Rising Waters - Flood Prediction System
+# Rising Waters - Flood Prediction
 
-## 📌 Project Overview
+Educational machine learning application using historical rainfall
+and weather data to classify flood-related patterns.
 
-Rising Waters is a Machine Learning-based Flood Prediction System developed using Python and Flask. The application predicts whether flood conditions are likely to occur based on weather and rainfall parameters.
+[Live Demo](https://rising-waters-19hr.onrender.com)
 
-The project helps users analyze environmental conditions and receive an instant flood prediction through an easy-to-use web interface.
+> Not a real-time forecast or emergency warning system.
 
----
+## Features
 
-## 🚀 Features
+- Random Forest classification
+- Ten weather and rainfall inputs
+- Sample data loading
+- Dataset range validation
+- Responsive interface
+- Reproducible model training
+- Automated backend testing
 
-- Predicts flood occurrence using Machine Learning
-- User-friendly web interface built with Flask
-- Instant prediction results
-- Attractive responsive design
-- Background image and modern UI
-- Uses historical rainfall and weather data
+## Tech Stack
 
----
+| Component | Technology |
+|---|---|
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python, Flask |
+| Machine Learning | Scikit-learn, Random Forest |
+| Data Processing | Pandas, NumPy, StandardScaler |
+| Testing | Python unittest |
+| Deployment | Render, Gunicorn |
 
-## 🛠 Technologies Used
+## Dataset
 
-- Python
-- Flask
-- HTML
-- CSS
-- JavaScript
-- Scikit-learn
-- NumPy
-- Pickle
+115 records, 10 features, 99 no-flood cases,
+16 flood cases and no missing values.
 
----
+Dataset provenance and external generalization have
+not been independently verified.
 
-## 📊 Input Parameters
+## Model Evaluation
 
-The system predicts floods using the following parameters:
+| Metric | Holdout test | 5-fold CV mean |
+|---|---:|---:|
+| Accuracy | 95.65% | 98.26% |
+| Precision | 100% | 96% |
+| Recall | 66.67% | 93.33% |
+| F1-score | 80% | 93.78% |
 
-- Temperature
-- Humidity
-- Cloud Cover
-- Annual Rainfall
-- Jan-Feb Rainfall
-- Mar-May Rainfall
-- Jun-Sep Rainfall
-- Oct-Dec Rainfall
-- Average June Rainfall
-- Subdivision Rainfall
+### Confusion Matrix
 
----
+| Actual / Predicted | No flood | Flood |
+|---|---:|---:|
+| No flood | 20 | 0 |
+| Flood | 1 | 2 |
 
-## 🤖 Machine Learning Model
+The stratified holdout contains 23 records.
+One flood case was missed. These results do not establish
+real-world forecasting reliability.
 
-- Algorithm: Random Forest Classifier
-- Data Scaling: StandardScaler
-- Model Storage: Pickle (.save)
+The deployment model is trained on the full dataset.
+Demo samples are not unseen test examples.
 
----
+## Architecture
 
-## 📁 Project Structure
+Browser -> Flask -> Input validation ->
+StandardScaler -> Random Forest -> Result
 
-```
-Rising_Waters/
-│
-├── Dataset/
-├── Model/
-├── Notebook/
-├── static/
-│   ├── css/
-│   ├── images/
-│   └── js/
-├── templates/
-├── app.py
-├── requirements.txt
-└── README.md
-```
+## Run Locally
 
----
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    python train_model.py
+    PORT=5050 python app.py
 
-## ▶️ How to Run
+Open http://127.0.0.1:5050
 
-## 🌐 Live Demo
+## Automated Testing
 
-**Website:** https://rising-waters-19hr.onrender.com
+    python -m unittest discover -s tests -v
 
----
+12 automated tests passed.
 
-## ▶️ Run Locally
+## Project Structure
 
-1. Install the required packages
+- Dataset/ - Historical dataset
+- Model/ - Model, scaler and metrics
+- Notebook/ - Original exploratory analysis
+- train_model.py - Model training
+- app.py - Flask backend
+- templates/ - Web pages
+- static/ - Website assets
+- tests/ - Automated tests
 
-```bash
-pip install -r requirements.txt
-```
+## Limitations
 
-2. Run the application
+- Small, imbalanced dataset
+- No live weather API
+- Limited training data ranges
+- Not validated for emergency decisions
 
-```bash
-python app.py
-```
-
-3. Open in your browser
-
-```
-http://127.0.0.1:5000
-```
-
----
-
-## 📷 Output
-
-The application displays either:
-
-- ✅ No Flood Chance
-- ⚠️ Flood Chance Detected
-
-based on the weather conditions entered by the user.
-
----
-
-## 👨‍💻 Developed By
+## Developed By
 
 Jeeshitha Sai Vistamsetty
-
-B.Tech CSE
-
-SRM University AP
+B.Tech CSE, SRM University AP
 
 Internship Project

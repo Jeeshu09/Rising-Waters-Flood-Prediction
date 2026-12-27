@@ -1,6 +1,6 @@
 <!doctype html>
 <html>
-  <head>
+  <head><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Flood Prediction Result</title>
     <style>
       body {
@@ -65,6 +65,14 @@
         background: #084dbd;
         transform: scale(1.05);
       }
+
+    .container {width:min(600px, 90%);box-sizing:border-box;}
+    .overlay {min-height:100vh;height:auto;padding:20px;box-sizing:border-box;}
+    @media(max-width:600px) {
+      .container {padding:24px;}
+      h1 {font-size:30px;}
+      h2 {font-size:20px;}
+    }
     </style>
   </head>
 
@@ -74,11 +82,13 @@
 
     <div class="container">
 
-        <h1>⚠ Flood Chance Detected</h1>
+        <h1>⚠ Model classified: Flood</h1>
 
         <h2>
-            Please Stay Alert and Take Necessary Precautions.
+            This classification is an educational model result.
         </h2>
+        <p>Educational prototype using historical data.
+        Not a real-time forecast or emergency warning system.</p>
 
         <form action="/">
             <button>Predict Again</button>
