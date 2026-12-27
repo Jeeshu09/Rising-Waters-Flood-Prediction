@@ -1,0 +1,47 @@
+{
+  "model": "Deployed Random Forest",
+  "method": "Mean decrease in impurity",
+  "features": [
+    {
+      "feature": "Jun-Sep",
+      "importance": 0.5440195805681006
+    },
+    {
+      "feature": "ANNUAL",
+      "importance": 0.2288358592576643
+    },
+    {
+      "feature": "sub",
+      "importance": 0.07332031600948637
+    },
+    {
+      "feature": "avgjune",
+      "importance": 0.06063155413970666
+    },
+    {
+      "feature": "Oct-Dec",
+      "importance": 0.029499003442358084
+    },
+    {
+      "feature": "Cloud Cover",
+      "importance": 0.02072320519277865
+    },
+    {
+      "feature": "Mar-May",
+      "importance": 0.020250989488276683
+    },
+    {
+      "feature": "Jan-Feb",
+      "importance": 0.010191011472991587
+    },
+    {
+      "feature": "Humidity",
+      "importance": 0.008291202048749322
+    },
+    {
+      "feature": "Temp",
+      "importance": 0.004237278379887696
+    }
+  ],
+  "limitation": "Global model importance, not causal influence or an explanation of an individual prediction."
+}

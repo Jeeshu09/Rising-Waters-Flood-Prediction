@@ -104,3 +104,32 @@ Jeeshitha Sai Vistamsetty
 B.Tech CSE, SRM University AP
 
 Internship Project
+
+
+## Model Analytics
+
+[Live Analytics Dashboard](https://rising-waters-flood-prediction-bmy4.onrender.com/analytics)
+
+- Dataset class distribution
+- Five ML models and majority baseline
+- Repeated stratified five-fold cross-validation
+- Accuracy, precision, recall and F1-score
+- Balanced accuracy and average precision
+- Random Forest feature importance
+- Holdout confusion matrix
+
+The class-weighted Random Forest achieved
+98.96% mean accuracy and 95.66% mean F1-score
+across 25 cross-validation evaluations.
+
+Flood recall remained 93.67%, equal to the
+standard Random Forest.
+
+The deployed model remains unchanged.
+These results are internal dataset evaluations,
+not independent real-world validation.
+
+### Regenerate Analytics
+
+    python compare_models.py
+    python analyze_features.py

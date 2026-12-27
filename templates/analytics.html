@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Analytics | Rising Waters</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f8;color:#172b45;font-family:Arial,sans-serif;line-height:1.6}
+header{background:#102942;color:white;padding:24px 6%;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+header a{color:white;text-decoration:none;border:1px solid #7ca3c7;padding:10px 18px;border-radius:8px}
+header strong{font-size:24px}
+main{max-width:1200px;margin:auto;padding:30px 20px}
+h1{font-size:34px;margin:0 0 8px}
+h2{font-size:22px;margin-top:0}
+p{color:#52657a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.card,.panel{background:white;border:1px solid #dce5ef;border-radius:14px;padding:22px;box-shadow:0 5px 16px #10294208}
+.card strong{display:block;font-size:32px;color:#075da8}
+.card span{font-size:14px;color:#52657a}
+.panel{margin-top:24px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #e6edf4}
+th{background:#f2f6fa;color:#304b68}
+.feature-row{display:grid;grid-template-columns:180px 1fr 70px;gap:12px;align-items:center;margin:13px 0}
+meter{width:100%;height:18px;accent-color:#0878bf}
+.notice{background:#fff7e7;border-left:4px solid #ca8a04;padding:16px;border-radius:6px;margin:24px 0}
+footer{text-align:center;color:#52657a;padding:25px}
+@media(max-width:600px){
+h1{font-size:26px}
+.feature-row{grid-template-columns:100px 1fr 55px;font-size:12px}
+.panel{padding:16px}
+}
+</style>
+</head>
+<body>
+<header>
+<strong>Rising Waters</strong>
+<a href="/">Back to Prediction</a>
+</header>
+
+<main>
+<h1>Model Analytics</h1>
+<p>Evaluation and feature importance for the historical flood classification dataset.</p>
+
+<div class="grid">
+<div class="card">
+<strong>{{ comparison.dataset_size }}</strong>
+<span>Historical records</span>
+</div>
+<div class="card">
+<strong>10</strong>
+<span>Input features</span>
+</div>
+<div class="card">
+<strong>{{ "%.2f"|format(metrics.accuracy * 100) }}%</strong>
+<span>Deployed model: holdout accuracy</span>
+</div>
+<div class="card">
+<strong>{{ "%.2f"|format(metrics.recall * 100) }}%</strong>
+<span>Deployed model: holdout flood recall</span>
+</div>
+</div>
+
+<section class="panel">
+<h2>Dataset Distribution</h2>
+<p>No flood: {{ comparison.no_flood }} records</p>
+<meter min="0" max="{{ comparison.dataset_size }}" value="{{ comparison.no_flood }}"></meter>
+<p>Flood: {{ comparison.flood }} records</p>
+<meter min="0" max="{{ comparison.dataset_size }}" value="{{ comparison.flood }}"></meter>
+<p>The dataset is small and imbalanced.</p>
+</section>
+
+<section class="panel">
+<h2>Model Comparison</h2>
+<p>Five-fold stratified cross-validation repeated five times. Values are mean scores across 25 evaluations per model.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Model</th><th>Accuracy</th><th>Precision</th>
+<th>Recall</th><th>F1-score</th>
+<th>Balanced accuracy</th><th>Average precision</th>
+</tr>
+</thead>
+<tbody>
+{% for row in comparison.results %}
+<tr>
+<td>{{ row.model }}</td>
+{% for key in ["accuracy","precision","recall","f1","balanced_accuracy","average_precision"] %}
+<td>{{ "%.2f"|format(row[key] * 100) }}%</td>
+{% endfor %}
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p>Class-weighted Random Forest achieved the highest mean F1-score in this comparison, but its recall did not improve over the deployed Random Forest. The deployed model remains unchanged.</p>
+</section>
+
+<section class="panel">
+<h2>Feature Importance</h2>
+<p>Deployed Random Forest — mean decrease in impurity.</p>
+{% for feature in importance.features %}
+<div class="feature-row">
+<span>{{ labels.get(feature.feature, feature.feature) }}</span>
+<meter min="0" max="1" value="{{ feature.importance }}"></meter>
+<strong>{{ "%.2f"|format(feature.importance * 100) }}%</strong>
+</div>
+{% endfor %}
+<p>{{ importance.limitation }} Correlated rainfall features can affect importance rankings.</p>
+</section>
+
+<section class="panel">
+<h2>Deployed Model Evaluation</h2>
+<p>Stratified 80:20 train-test split. After evaluation, the deployed model was refitted on the complete dataset.</p>
+<div class="table-wrap">
+<table>
+<tr><th>Actual / Predicted</th><th>No flood</th><th>Flood</th></tr>
+<tr><td>No flood</td><td>{{ metrics.confusion_matrix[0][0] }}</td><td>{{ metrics.confusion_matrix[0][1] }}</td></tr>
+<tr><td>Flood</td><td>{{ metrics.confusion_matrix[1][0] }}</td><td>{{ metrics.confusion_matrix[1][1] }}</td></tr>
+</table>
+</div>
+</section>
+
+<div class="notice">
+<strong>Model limitations</strong>
+<p>Educational prototype using historical data. Results are internal dataset evaluations, not independently validated real-world forecasts. Do not use this application for emergency decisions.</p>
+</div>
+</main>
+
+<footer>Rising Waters | Python · Flask · Scikit-learn</footer>
+</body>
+</html>
